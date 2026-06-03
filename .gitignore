@@ -1,6 +1,30 @@
+# Terraform
 .terraform/
 *.tfstate
 *.tfstate.*
+terraform.tfstate.backup
+crash.log
+crash.*.log
+
+# Variables (sensitive)
 *.tfvars
+terraform.tfvars
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# AWS credentials
+.aws/
 .env
+
+# Lambda/package artifacts
 function.zip
+*.zip
+
+# Logs
+*.log
+
+# Local IDE / OS files
+.DS_Store
+Thumbs.db
