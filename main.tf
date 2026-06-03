@@ -67,19 +67,19 @@ resource "aws_security_group" "rds_sg" {
 }
 
 # -----------------------------
-# Secrets Manager
+# Secrets Manager (NO HARD CODED VALUES)
 # -----------------------------
 
 resource "aws_secretsmanager_secret" "db_secret" {
-  name = "rds-postgres-secret"
+  name = var.secret_name
 }
 
 resource "aws_secretsmanager_secret_version" "db_secret_value" {
   secret_id = aws_secretsmanager_secret.db_secret.id
 
   secret_string = jsonencode({
-    username = "dbadmin"
-    password = "ChangeMe123!"
+    username = var.db_username
+    password = var.db_password
   })
 }
 
@@ -111,13 +111,8 @@ resource "aws_db_instance" "default" {
   instance_class       = "db.t3.micro"
   db_name              = "mydb"
 
-  username = jsondecode(
-    aws_secretsmanager_secret_version.db_secret_value.secret_string
-  )["username"]
-
-  password = jsondecode(
-    aws_secretsmanager_secret_version.db_secret_value.secret_string
-  )["password"]
+  username = var.db_username
+  password = var.db_password
 
   publicly_accessible    = false
   skip_final_snapshot    = true
@@ -153,7 +148,7 @@ resource "aws_iam_role" "lambda_exec" {
 }
 
 # -----------------------------
-# Attach AWS Managed Policies
+# IAM Policies
 # -----------------------------
 
 resource "aws_iam_role_policy_attachment" "lambda_basic" {
@@ -167,7 +162,7 @@ resource "aws_iam_role_policy_attachment" "lambda_vpc" {
 }
 
 # -----------------------------
-# Custom Secrets Policy
+# Secrets Access Policy
 # -----------------------------
 
 resource "aws_iam_policy" "lambda_secrets_policy" {
@@ -179,20 +174,14 @@ resource "aws_iam_policy" "lambda_secrets_policy" {
     Statement = [
       {
         Effect = "Allow"
-
         Action = [
           "secretsmanager:GetSecretValue"
         ]
-
         Resource = aws_secretsmanager_secret.db_secret.arn
       }
     ]
   })
 }
-
-# -----------------------------
-# Attach Secret Policy
-# -----------------------------
 
 resource "aws_iam_role_policy_attachment" "lambda_secrets_attach" {
   role       = aws_iam_role.lambda_exec.name
@@ -219,7 +208,6 @@ resource "aws_lambda_function" "app" {
   }
 
   vpc_config {
-
     subnet_ids = [
       aws_subnet.private_1.id,
       aws_subnet.private_2.id
