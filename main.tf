@@ -223,3 +223,17 @@ resource "aws_lambda_function" "app" {
     aws_iam_role_policy_attachment.lambda_vpc
   ]
 }
+
+
+# -----------------------------
+# CloudWatch Log Group
+# -----------------------------
+
+resource "aws_cloudwatch_log_group" "lambda_logs" {
+  name              = "/aws/lambda/secure-lambda"
+  retention_in_days = 7
+
+  tags = {
+    Name = "lambda-cloudwatch-logs"
+  }
+}
